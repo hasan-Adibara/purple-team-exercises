@@ -74,6 +74,41 @@ Each part of the format has a lying mode, and the wrong response poisons the nex
 
 If your purple exercise ends with a score, you ran a contest. If it ends with dispositions that have owners and dates, you ran a detection program.
 
+## The dialectic: the strongest purple program is adversarial validation -- and the adversary it lacks is time
+
+A purple exercise proves a detection works today, on the sample used, in the environment tested. The adversary the program cannot hire is time: detections decay, libraries update, rules get excluded during an incident and never restored. So the honest purple program is not an event but a ledger -- every validated technique carries a validation date, and the ledger's age distribution is the program's real report card. The counter-argument says full adversarial validation (re-testing everything continuously) costs more than the decays it catches. Does it? The arithmetic depends on the cost asymmetry: a stale detection that fails during a real intrusion costs an incident response, and re-testing one technique costs an hour. Only a portfolio view -- prioritized by technique's intrusion-real frequency and its detection's decay rate -- makes the budget work. The dialectic's edge: the program must also validate the validator. An exercise that passes because the purple team ran the exact command the rule was tuned on is self-confirmation, so every validation round needs at least one variant the rule author never saw.
+
+## End-to-end trace: one technique through the session, from execution to closed ticket
+
+Watch one credential-dumping technique move through the full loop. (1) Selection -- the technique enters the session plan because its last validation date crossed the decay threshold, not because it is famous. (2) Variant design -- the red side picks the primary implementation plus two variants: one native-tool, one with a randomized artifact name; the variants exist because the detection may be tuned to the sample, not the behavior. (3) Execution -- each variant runs in the agreed staging window with ticket-linked authorization, and the console output is captured unmodified. (4) Observation -- the blue side works only from telemetry, marking which variants alerted, which enriched an existing case, and which were invisible; nobody tells them what ran until their answers are logged. (5) Triage -- each outcome gets its taxonomy value: detected, detected-after-delay, enriched, missed; "detected" without a ticket link is reclassified as missed. (6) Engineering -- every non-detection becomes a rule change with an owner and a date, and the rule change is itself re-tested with the same variants before closing. (7) Ledger -- the technique's validation date resets only for the variants that now detect; the untested variant leaves the date partially stale, and the ledger shows that honestly. Eight artifacts for one technique; multiply by the portfolio and the session's cost explains itself.
+
+## Actor tiers on the same weakness
+
+A commodity operator runs the public tool at defaults, and detecting that implementation once protects you fully -- their variants do not exist. A competent intrusion set changes two strings and a timing pattern, which defeats sample-tuned rules but not behavior-volume analytics; the purple session's variant discipline is what tells you which kind of rule you own. A funded adversary assumes your public tooling detections are perfect and enters through a path the technique catalog does not model -- which is why the ledger's "technique not selected" rows matter as much as the validated ones: they are the honest map of what your detection estate has never faced.
+
+## Detection artifact: the retest-coverage drift rule
+
+```text
+# detection_rule: retest coverage drift
+# intent: make detection decay visible before an intrusion finds it
+DATA:      detection ledger: technique_id, rule_ids, last_validated, variants
+WINDOW:    quarterly
+ALERT-A:   technique validated > 180d ago AND intrusion-top-50 member -> P2
+           (schedule retest; do not trust the green checkmark)
+ALERT-B:   rule last modified after its last validation date -> P1
+           (untested change; validate or roll back)
+ALERT-C:   technique with zero validation history but active rule -> P3
+           (inherited rule; the coverage claim is unverified)
+REPORT:    drift % = stale top-50 / top-50, trended in the purple program KPI
+GATE:      no "validated" status without a variant list attached
+```
+
+Alert-B catches the most common real failure: a rule edit shipped between exercises and nobody re-ran the variants.
+
+## What I would hunt next
+
+Two extensions. First: decay-rate measurement per rule family -- if sysmon schema changes or SIEM version upgrades predictably break certain rule types, the decay rate becomes schedulable rather than discovered, and one year of ledger data would estimate it. Second: adversary-graded variant generation -- using ATT&CK's data-source model to derive which implementation variants a behavior rule should survive, then auto-generating the variant matrix, would remove the weakest link in the loop (human imagination for what "different" looks like). Both are ledger-data problems first and engineering problems second, which is the argument for keeping the ledger structured from day one.
+
 ---
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
