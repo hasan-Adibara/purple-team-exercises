@@ -1,0 +1,14 @@
+# LAB-ONLY. The exercise harness is pure stdlib over two fixtures. Reproduce:
+#
+#   docker compose -f purple-team-exercises-lab.yml run --rm exercise
+#
+# The fixture includes one benign event that the rule wrongly fires on, so the
+# output demonstrates the noise verdict (NOT DEPLOYABLE), not just pass/fail.
+services:
+  exercise:
+    image: python:3.12-alpine
+    working_dir: /work
+    volumes:
+      - ../v5-poc/purple-team-exercises-poc.py:/work/poc.py:ro
+      - ./purple-team-exercises-fixture:/work/fixture:ro
+    command: python /work/poc.py /work/fixture/rule.json /work/fixture/cases.jsonl
